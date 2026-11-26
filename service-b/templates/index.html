@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>보안 API 키 금고 · 서비스 B</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+            background: radial-gradient(circle at top left, #0f2e2b 0%, #0b1120 55%, #060a14 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 880px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .badge {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+        }
+
+        /* 카드 공통 */
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+        }
+        .vault-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .vault-header h2 {
+            font-size: 20px;
+            color: #ffffff;
+        }
+        .crypto-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: #a7f3d0;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .helper-text {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* 폼 입력 영역 */
+        .input-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .input-field {
+            flex: 1;
+            min-width: 240px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #ffffff;
+            font-size: 15px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .input-field::placeholder {
+            color: #64748b;
+        }
+        .input-field:focus {
+            border-color: #34d399;
+        }
+
+        /* 암호화/복호화 결과 박스 */
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .result-box {
+            border-radius: 12px;
+            padding: 18px 20px;
+            background: #020617;
+        }
+        .result-box.cipher {
+            border: 1px solid rgba(244, 63, 94, 0.45);
+        }
+        .result-box.plain {
+            border: 1px solid rgba(52, 211, 153, 0.45);
+        }
+        .result-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-box.cipher .result-label {
+            color: #fda4af;
+        }
+        .result-box.plain .result-label {
+            color: #6ee7b7;
+        }
+        .code-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            word-break: break-all;
+            color: #ffffff;
+        }
+
+        /* 버튼 스타일 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+        .btn-encrypt {
+            background: linear-gradient(135deg, #059669, #0d9488);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+        }
+        .btn-encrypt:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: rgba(51, 65, 85, 0.78);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .btn-secondary:hover {
+            background: rgba(71, 85, 105, 0.95);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.3);
+        }
+        .btn-danger:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 미인증 카드 */
+        .auth-card {
+            text-align: center;
+            max-width: 520px;
+            margin: 60px auto;
+            padding: 56px 36px;
+        }
+        .auth-card h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+        .auth-card p {
+            color: #cbd5e1;
+            margin-bottom: 28px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <span class="badge">SERVICE B · PORT 5001</span>
+                <h1 class="title">보안 API 키 금고</h1>
+            </div>
+            {% if user %}
+            <div class="user-chip">
+                <span class="status-dot"></span>
+                <span><strong>{{ user.preferred_username }}</strong> 님 SSO 연동 중</span>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if not user %}
+            <div class="card auth-card">
+                <h2>🔐 인증이 필요합니다</h2>
+                <p>보안 API 금고(서비스 B)에 접근하려면 Keycloak 통합 로그인을 진행하세요.</p>
+                <a href="/login" class="btn btn-encrypt">Keycloak 로그인</a>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="vault-header">
+                    <h2>{{ user.preferred_username }} 님의 안전한 금고</h2>
+                    <span class="crypto-tag">AES-256-CBC · 16B Random IV</span>
+                </div>
+                <p class="helper-text">
+                    입력한 거래소 API Secret Key는 매 저장마다 무작위 IV가 결합되어 AES-256으로 암호화된 뒤 저장됩니다.
+                </p>
+
+                <form method="POST" class="input-row">
+                    <input
+                        type="text"
+                        name="api_secret"
+                        class="input-field"
+                        placeholder="테스트용 Secret Key 입력 (예: test-binance-secret-2026)"
+                        required
+                    >
+                    <button type="submit" class="btn btn-encrypt">🔒 AES-256 암호화 저장</button>
+                </form>
+
+                {% if encrypted %}
+                <div class="result-grid">
+                    <div class="result-box cipher">
+                        <div class="result-label">🔒 DB에 저장된 암호문 (Ciphertext · Base64)</div>
+                        <div class="code-value">{{ encrypted }}</div>
+                    </div>
+
+                    <div class="result-box plain">
+                        <div class="result-label">🔓 마스터 키로 복호화된 원본 데이터 (Plaintext)</div>
+                        <div class="code-value">{{ decrypted }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="footer-actions">
+                <a href="http://localhost:5000/" class="btn btn-secondary">← 시세 대시보드 (서비스 A)로 돌아가기</a>
+                <a href="/logout" class="btn btn-danger">시스템 전체 로그아웃</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

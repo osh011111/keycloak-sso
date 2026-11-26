@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 시세 대시보드 · 서비스 A</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+            background: radial-gradient(circle at top right, #162447 0%, #0b1120 55%, #060a14 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 880px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .badge {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+        }
+
+        /* 미인증 로그인 카드 */
+        .auth-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 20px;
+            padding: 56px 36px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+            max-width: 520px;
+            margin: 60px auto;
+        }
+        .auth-icon {
+            font-size: 44px;
+            margin-bottom: 18px;
+        }
+        .auth-card h2 {
+            font-size: 24px;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .auth-card p {
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* 대시보드 영역 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .live-tag {
+            font-size: 12px;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 640px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .price-card {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 16px;
+            padding: 24px;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+        .price-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+        .asset-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .asset-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.5px;
+        }
+
+        /* 버튼 스타일 */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 16px;
+            padding: 20px 24px;
+        }
+        .actions-desc {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #0284c7);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-vault {
+            background: linear-gradient(135deg, #059669, #0d9488);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-vault:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-ghost {
+            background: rgba(51, 65, 85, 0.75);
+            color: #f1f5f9;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .btn-ghost:hover {
+            background: rgba(71, 85, 105, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <span class="badge">SERVICE A · PORT 5000</span>
+                <h1 class="title">실시간 시세 대시보드</h1>
+            </div>
+            {% if user %}
+            <div class="user-chip">
+                <span class="status-dot"></span>
+                <span><strong>{{ user.preferred_username }}</strong> 님 인증됨</span>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if not user %}
+            <div class="auth-card">
+                <div class="auth-icon">🔐</div>
+                <h2>Keycloak SSO 인증 필요</h2>
+                <p>보안 구역입니다. 나스닥, 코스피, 삼성전자, 비트코인 실시간 시세를 확인하려면 통합 계정으로 로그인하세요.</p>
+                <a href="/login" class="btn btn-primary">Keycloak SSO 로그인</a>
+            </div>
+        {% else %}
+            <div class="section-header">
+                <div class="section-title">
+                    <span>실시간 주요 시세</span>
+                    <span class="live-tag">LIVE MARKET</span>
+                </div>
+            </div>
+
+            <div class="grid">
+                {% for key, value in indicators.items() %}
+                <div class="price-card">
+                    <div class="asset-name">{{ key }}</div>
+                    <div class="asset-price">{{ value }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="actions">
+                <div class="actions-desc">
+                    추가 로그인 없이 <strong>SSO</strong>로 거래소 API 보안 금고에 바로 이동할 수 있습니다.
+                </div>
+                <div class="btn-group">
+                    <a href="http://localhost:5001/" class="btn btn-vault">🔒 API 보안 금고 (서비스 B) 열기</a>
+                    <a href="/logout" class="btn btn-ghost">로그아웃</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
